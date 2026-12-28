@@ -14,7 +14,7 @@ Proof-lab runs a spec against the app and writes a signed receipt. A feature is 
 1. Nothing to set up. On the first run, `setup.mjs` fetches proof-lab at the commit in `proof-lab.pin` into `~/.proof-lab`, installs its dependencies and Chromium (a few minutes, network needed). To use your own checkout instead, set `PROOF_LAB_HOME` to it (absolute path, at the pinned commit, no uncommitted changes).
 2. Run the setup once if you want it ready before the first run: `node "${CLAUDE_PLUGIN_ROOT}/scripts/setup.mjs"`. It refuses a checkout that does not match the pin.
 3. Check the environment: `node "<proof-lab folder>/src/lab.js" doctor` (the folder is `$PROOF_LAB_HOME`, or the one `setup.mjs` prints).
-4. The signing key is a file with mode 0600. Pass it with `--key-file <path>`. Never set `PROOF_LAB_KEY` and never pass `--key`; a guard blocks both.
+4. No key to prepare: `setup.mjs --run` makes `~/.proof-lab/signing.key` on first use. To use another, pass `--key-file <path>` (a file with mode 0600). Never set `PROOF_LAB_KEY` (proof-lab refuses to run while it is set) and never put the key itself on a command line.
 
 ## Write the spec
 
@@ -22,8 +22,7 @@ The format is in `SPECS.md` in the proof-lab folder. A spec needs at least one a
 
 ## Run
 
-- One spec, directly: `node "${CLAUDE_PLUGIN_ROOT}/scripts/setup.mjs" --run --spec <spec.json> --key-file <key-file>` (add `--json` for machine output). This checks the pin and a clean checkout before every run. A guard blocks a direct call to `run-spec.js`.
-- Several specs at once: repeat `--spec`, or add `--spec-dir <dir>` (every `.json` file of the folder). Everything after `--run` goes to proof-lab unchanged. See "Many specs at once" below.
+- One spec, directly: `node "${CLAUDE_PLUGIN_ROOT}/scripts/setup.mjs" --run --spec <spec.json>` (add `--json` for machine output). A checkout that is not at the pin, or has uncommitted changes, is warned about and still runs.- Several specs at once: repeat `--spec`, or add `--spec-dir <dir>` (every `.json` file of the folder). Everything after `--run` goes to proof-lab unchanged. See "Many specs at once" below.
 - Or give the spec, or the batch, to the `proof-runner` agent, which returns only the verdicts.
 
 ## Many specs at once
@@ -33,7 +32,11 @@ The format is in `SPECS.md` in the proof-lab folder. A spec needs at least one a
 - `--share-browser N` (1 to 32, default 1 = one browser per run) is opt-in: up to N runs share one Chromium, each in its own browser context. It is about twice as fast and uses half to two thirds of the browser memory on short specs (measured on trivial specs), and it has costs: the runs share a failure domain (a browser that dies ends every run on it as ERROR, never FAIL or PASS) and the receipt's `next` text and the evidence say the browser was shared. Whether a shared browser is acceptable evidence for a release is for the validation owner to decide: use it only when the caller asks for it.
 - Napkin math: 1,000 short specs take about 5 minutes with a browser each and about 2 minutes sharing, on 14 cores. That is measured on trivial specs, not on yours: run one of yours, note its peak Chromium memory and its time, then `jobs = min(2 x cores, 0.75 x memory / peak memory per run)`.
 - A browser or a page that crashes during a run ends that run as ERROR (exit 2) within about a second. Run it again; do not read it as a failed check.
-- The proof-lab job queue (`queue submit`, `queue status`) is not available through this plugin: `setup.mjs --run` starts `run-spec.js` only, so the queue would skip the pin and clean-checkout check. Use `--run` with several specs.
+- `setup.mjs --run` starts `run-spec.js` only. The proof-lab job queue (`queue submit`, `queue status`) is called from the proof-lab folder, without the pin check.
+
+## Other ways to run
+
+Nothing blocks a direct call: while developing a spec or proof-lab itself, run `node src/lab.js run ...` from any checkout, in any shell. A receipt made by the pinned proof-lab, or a later one, records `harness.commit` and `harness.dirty` inside its signature. A PASS from any of these runs justifies "done" for what the spec states; say so in the report when the harness was not the pinned commit or was dirty, or when `setup.mjs` warned. A release gate that wants only clean, pinned runs asks for it: `node src/prove.js --verify --key-file <key-file> --receipts <dir> --require-harness <pin>`.
 
 ## Read the exit code
 
@@ -47,3 +50,5 @@ The format is in `SPECS.md` in the proof-lab folder. A spec needs at least one a
 ## Receipts
 
 Receipts go to `$PROOF_LAB_RECEIPTS`, or to `receipts/` in the proof-lab folder when that is not set. They are never committed.
+
+Cleanup: with `PROOF_LAB_KEEP_DAYS=<days>` set, a run deletes screenshots and evidence files older than that. By hand, from the proof-lab folder: `node src/lab.js prune [--older-than <days>] [--dry-run]`. Receipts stay, so the chain still verifies; `prune --all` deletes them too.

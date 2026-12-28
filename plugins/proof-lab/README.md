@@ -1,6 +1,6 @@
 # proof-lab
 
-Prove that a feature works in the real app: write a spec, run it in a headless browser, read the signed receipt. The plugin holds the skill, the `proof-runner` agent and a guard that keeps the signing key out of the environment and off the command line. The runner itself is the separate [proof-lab](https://github.com/Officiel-TinkerThink/proof-lab) repository, pinned to one commit in `proof-lab.pin`.
+Prove that a feature works in the real app: write a spec, run it in a headless browser, read the signed receipt. The plugin holds the skill and the `proof-runner` agent. It registers no hooks: it does not inspect or block any command. The runner itself is the separate [proof-lab](https://github.com/Officiel-TinkerThink/proof-lab) repository, pinned to one commit in `proof-lab.pin`.
 
 ```
 /plugin install proof-lab@agent-kit
@@ -15,7 +15,7 @@ Prove that a feature works in the real app: write a spec, run it in a headless b
 | Network | first run only | first run only | first run only |
 | Browser libraries | nothing extra | see below | nothing extra |
 
-Nothing else. On the first run `setup.mjs` fetches the pinned proof-lab commit into `~/.proof-lab/checkouts/<commit>`, installs its dependencies (`npm ci --ignore-scripts`) and Chromium, then runs the spec. Later runs reuse that folder. To use your own checkout instead, set `PROOF_LAB_HOME` to it (it must be at the pinned commit, with no uncommitted changes).
+Nothing else. On the first run `setup.mjs` fetches the pinned proof-lab commit into `~/.proof-lab/checkouts/<commit>`, installs its dependencies (`npm ci --ignore-scripts`) and Chromium, then runs the spec. Later runs reuse that folder. To use your own checkout instead, set `PROOF_LAB_HOME` to it; if it is not at the pinned commit or has uncommitted changes, the run warns and goes on. Without `--key-file`, runs are signed with `~/.proof-lab/signing.key`, made on first use.
 
 ## Ubuntu / Linux
 
@@ -28,7 +28,7 @@ Check it on a clean Ubuntu 24.04 container (from a Linux shell or WSL with Docke
 
 ## How it adapts to the machine
 
-`scripts/setup.mjs` does not look at the operating system. It asks `scripts/platform/index.mjs` for the adapter that matches the machine it runs on (`linux.mjs`, `win32.mjs`, `darwin.mjs`, or a no-op for any other system). An adapter answers the same questions for its system: how npm is started, and whether the browser can start. Supporting a new system means adding one file there. A test fails if any other JavaScript file in `scripts/` names an operating system (the shell entry point `run.sh` and the guard scripts are the existing per-system routers).
+`scripts/setup.mjs` does not look at the operating system. It asks `scripts/platform/index.mjs` for the adapter that matches the machine it runs on (`linux.mjs`, `win32.mjs`, `darwin.mjs`, or a no-op for any other system). An adapter answers the same questions for its system: how npm is started, and whether the browser can start. Supporting a new system means adding one file there. A test fails if any other JavaScript file in `scripts/` names an operating system (`platform/` is the only per-system code).
 
 ## The browser is pinned too
 
@@ -37,4 +37,4 @@ Playwright checks only the size of the browser it downloads. The plugin compares
 ## Limits
 
 - As root on a checkout a normal user can change, the plugin warns and goes on: `npm ci` and the spec run as root from that checkout, and the browser step (the check above and the system libraries) is skipped. Run it as the checkout's owner instead. The same warning is given when `PROOF_LAB_RECEIPTS` names a folder a normal user can change.
-- The guard checks the Bash command an agent types. It does not parse code run by an interpreter. See `docs/design/proof-lab-guard-v2.md`.
+- Nothing stops an agent from running proof-lab another way. Whether a receipt counts is decided from its signed `harness` field (`prove.js --verify --require-harness <pin>`). The code reports that field itself, so evidence that must be independent of its author belongs in CI, with a key the author cannot read.

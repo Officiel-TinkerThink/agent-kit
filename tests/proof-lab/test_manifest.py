@@ -76,13 +76,8 @@ check("agent runs on claude-haiku-5-5", re.search(r"^model: claude-haiku-5-5$", 
 check("skill runs proofs through setup.mjs --run", "scripts/setup.mjs\" --run" in skill and "run-spec.js\" --spec" not in skill)
 check("agent runs proofs through setup.mjs --run", "scripts/setup.mjs\" --run" in agent and "run-spec.js" not in agent)
 
-hooks = json.loads(text(PLUGIN / "hooks" / "hooks.json"))
-pre = hooks["hooks"]["PreToolUse"]
-check("the guard is a PreToolUse hook on Bash", len(pre) == 1 and pre[0]["matcher"] == "Bash")
-command = pre[0]["hooks"][0]["command"]
-check("the hook runs the router on the guard through CLAUDE_PLUGIN_ROOT", "${CLAUDE_PLUGIN_ROOT}/scripts/run.sh" in command and "${CLAUDE_PLUGIN_ROOT}/scripts/guard-proof-key" in command)
-check("the router exists", (PLUGIN / "scripts" / "run.sh").is_file())
-check("the guard has a POSIX version and a PowerShell twin", (PLUGIN / "scripts" / "guard-proof-key.sh").is_file() and (PLUGIN / "scripts" / "guard-proof-key.ps1").is_file())
+# The plugin restricts no command: the key rules are proof-lab's own, and the receipt's harness field says what ran.
+check("the plugin registers no hooks", not (PLUGIN / "hooks" / "hooks.json").exists() and "hooks" not in manifest)
 check("setup script exists", (PLUGIN / "scripts" / "setup.mjs").is_file())
 
 pin_lines = [line for line in text(PLUGIN / "proof-lab.pin").splitlines() if line.strip() and not line.startswith("#")]

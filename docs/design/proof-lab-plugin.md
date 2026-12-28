@@ -8,6 +8,8 @@ Ship proof-lab as a plugin of agent-kit, so that an agent can prove that a featu
 
 ## Decisions
 
+Since 2026-12-28 the plugin registers no hook: the guard described below is retired (`proof-lab-guard-v2.md`).
+
 1. **Two repositories, one plugin.** proof-lab stays its own repository, with its own tests and history. The plugin in agent-kit holds only the skill, the agent, the hook, the setup script and a pin file. It does not copy proof-lab's source. *Why:* each repository is tested on its own; a change in one never runs the other's suite. A copy would drift and would make every agent-kit change run the proof-lab suite.
 2. **The pin is a commit, not a tag.** proof-lab has no git remote, so a tag cannot be fetched. `plugins/proof-lab/proof-lab.pin` holds the full commit hash the plugin was tested against. Bumping the pin is a deliberate change in its own pull request. *Recommended*; when a remote exists, the pin can name a tag.
 3. **proof-lab is found through `PROOF_LAB_HOME`, or set up by the plugin (changed 2026-10-22).** When `PROOF_LAB_HOME` is set, it is used as before. When it is not set, `setup.mjs` keeps its own checkout in `~/.proof-lab/checkouts/<pin>` (`PROOF_LAB_DATA` replaces `~/.proof-lab`), and on first use it fetches that one commit from https://github.com/Officiel-TinkerThink/proof-lab (`PROOF_LAB_REPO` replaces the URL), runs `npm ci --ignore-scripts` and installs Chromium. The fetch is by commit hash, so git verifies the content, and the existing pin and clean-tree checks still run on every call. The install happens in a temporary folder that is renamed into place, so a failed install leaves nothing behind. *Why:* a user should not need a manual checkout; the hash pin makes the fetched code the tested code. *Needs:* the repository must be readable without credentials (public), git and Node 24 on the machine, and network on the first run.
@@ -64,7 +66,7 @@ Bumping `proof-lab.pin` is its own pull request. Before it merges:
 
 1. The new commit passes proof-lab's `npm test` (0 fail) and the demo verdicts above.
 2. `plugins/proof-lab/scripts/setup.mjs` still starts the runner at `src/run-spec.js`. If proof-lab renames or moves it, change the path in `setup.mjs`.
-3. The guard rules in `guard-proof-key.sh` and `guard-proof-key.ps1` still name the runners that exist (`run-spec`, `prove`, `lab.js`, `setup.mjs`). Change both twins together and the BLOCKED/ALLOWED cases in `test_guard_proof_key.py`.
+3. (Retired with the guard.)
 4. The skill (`SKILL.md`) and the agent (`proof-runner.md`) name `setup.mjs --run` and the exit codes as proof-lab defines them. `test_manifest.py` checks the `setup.mjs --run` wording.
 5. The changelog line under `[Unreleased]` names the new pin.
 6. If the new commit moves Playwright to another version, remake `browsers.sha256.json` with `sh tests/linux/browser-digests.sh` (from a Linux shell or WSL with Docker), then run the plugin once on a real Windows machine: it refuses if a folder it installed does not match the table.

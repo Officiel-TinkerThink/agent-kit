@@ -113,12 +113,21 @@ with tempfile.TemporaryDirectory() as tmp:
     check("--run returns the run's exit code", code == 1 and "ran --fail" in out, f"exit {code} out {out!r} err {err!r}")
 
     code, out, err = run(other, str(home), args=("--run", "--spec", "s.json"))
-    check("--run refuses a mismatched checkout before it runs", code == 2 and "pinned to" in err and "ran" not in out, f"exit {code} out {out!r} err {err!r}")
+    check("--run warns about a mismatched checkout and runs", code == 0 and "pinned to" in err and "no harness field" in err and "ran --spec" in out, f"exit {code} out {out!r} err {err!r}")
 
     (home / "dirty.txt").write_text("x", encoding="utf-8")
     code, out, err = run(script, str(home), args=("--run", "--spec", "s.json"))
-    check("--run refuses a dirty checkout before it runs", code == 2 and "uncommitted changes" in err and "ran" not in out, f"exit {code} out {out!r} err {err!r}")
+    check("--run warns about a dirty checkout and runs", code == 0 and "uncommitted changes" in err and "ran --spec" in out, f"exit {code} out {out!r} err {err!r}")
     (home / "dirty.txt").unlink()
+
+    key = script.parent.parent / "data" / "signing.key"
+    code, out, err = run(script, str(home), args=("--run", "--spec", "s.json"))
+    made = key.read_text(encoding="utf-8") if key.is_file() else ""
+    check("--run without --key-file makes a key and passes it", code == 0 and len(made) == 64 and f"--key-file {key}" in out, f"exit {code} out {out!r} err {err!r}")
+    run(script, str(home), args=("--run", "--spec", "s.json"))
+    check("the key is kept for later runs", made != "" and key.read_text(encoding="utf-8") == made)
+    code, out, err = run(script, str(home), args=("--run", "--spec", "s.json", "--key-file", "own.key"))
+    check("a named key file is passed unchanged", code == 0 and out.count("--key-file") == 1 and "own.key" in out, out)
 
     bare, bare_head = make_checkout(tmp / "bare", deps=False)
     bare_script = make_plugin(tmp / "bare", f"{bare_head}\n")

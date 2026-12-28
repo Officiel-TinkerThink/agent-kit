@@ -7,7 +7,7 @@ All notable changes to agent-kit are recorded here, newest first. The six plugin
 ## [Unreleased]
 
 ### Changed
-- `proof-lab`: `setup.mjs --run` (and setup) warns instead of refusing when the checkout is not at the pin or has uncommitted changes (`--check-only` still refuses), and signs with `~/.proof-lab/signing.key`, made on first use, when no `--key-file` is given.
+- `proof-lab`: `setup.mjs --run` (and setup) warns instead of refusing when the checkout is not at the pin or has uncommitted changes (`--check-only` still refuses, and so does a run as root on a checkout a normal user can change), and signs with `~/.proof-lab/signing.key`, made on first use, when no `--key-file` is given.
 
 ### Removed
 - `proof-lab` no longer registers a hook. Its guard refused ordinary commands (a `cat` with a `*` in the path, a file edit that mentioned `node` and braces, a test run over `test/*.test.mjs`) while seeing only the Bash tool, never PowerShell. proof-lab itself already refuses `PROOF_LAB_KEY` in the environment and takes the key only from `--key-file`. Which code produced a run is recorded in the signed receipt by proof-lab (`harness`) and checked with `prove.js --verify --require-harness <commit>`. The pin moves to proof-lab `0a877cd`, which adds it, and `lab.js prune` with `PROOF_LAB_KEEP_DAYS` to delete old screenshots and evidence.

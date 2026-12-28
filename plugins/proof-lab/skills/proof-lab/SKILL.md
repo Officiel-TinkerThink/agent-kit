@@ -22,7 +22,8 @@ The format is in `SPECS.md` in the proof-lab folder. A spec needs at least one a
 
 ## Run
 
-- One spec, directly: `node "${CLAUDE_PLUGIN_ROOT}/scripts/setup.mjs" --run --spec <spec.json>` (add `--json` for machine output). A checkout that is not at the pin, or has uncommitted changes, is warned about and still runs.- Several specs at once: repeat `--spec`, or add `--spec-dir <dir>` (every `.json` file of the folder). Everything after `--run` goes to proof-lab unchanged. See "Many specs at once" below.
+- One spec, directly: `node "${CLAUDE_PLUGIN_ROOT}/scripts/setup.mjs" --run --spec <spec.json>` (add `--json` for machine output). A checkout that is not at the pin, or has uncommitted changes, is warned about and still runs (except as root on a checkout a normal user can change, which is refused).
+- Several specs at once: repeat `--spec`, or add `--spec-dir <dir>` (every `.json` file of the folder). Everything after `--run` goes to proof-lab unchanged. See "Many specs at once" below.
 - Or give the spec, or the batch, to the `proof-runner` agent, which returns only the verdicts.
 
 ## Many specs at once

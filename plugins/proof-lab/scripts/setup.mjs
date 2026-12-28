@@ -289,7 +289,10 @@ function main(argv) {
     const planned = preflight(process.env, pinText);
     if (!process.env.PROOF_LAB_HOME || existsSync(planned.home)) rootRisk(planned.home);
     if (!process.env.PROOF_LAB_HOME && !checkOnly && !existsSync(planned.home)) provision(process.env, planned.pin, planned.home);
-    const { home, pin, receipts } = check(process.env, pinText, checkOnly ? undefined : text => console.error(`warning: ${text}`));
+    // Root on a checkout a normal user can change keeps the refusal: a changed file there would run as root.
+    const exposed = existsSync(planned.home) && rootRisk(planned.home);
+    const warn = text => console.error(`warning: ${text}`);
+    const { home, pin, receipts } = check(process.env, pinText, checkOnly || exposed ? undefined : warn);
     // The plugin's own checkout is rebuilt when its dependencies are gone; a checkout the user named is never touched on --run.
     const ownCheckout = !process.env.PROOF_LAB_HOME;
     rootRisk(home);

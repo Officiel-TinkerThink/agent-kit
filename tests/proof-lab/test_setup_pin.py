@@ -15,6 +15,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 SETUP = ROOT / "plugins" / "proof-lab" / "scripts" / "setup.mjs"
 failed = 0
 old_time = 1_000_000_000
+AS_ROOT = hasattr(os, "geteuid") and os.geteuid() == 0
 
 
 def check(name, cond, extra=""):
@@ -113,11 +114,17 @@ with tempfile.TemporaryDirectory() as tmp:
     check("--run returns the run's exit code", code == 1 and "ran --fail" in out, f"exit {code} out {out!r} err {err!r}")
 
     code, out, err = run(other, str(home), args=("--run", "--spec", "s.json"))
-    check("--run warns about a mismatched checkout and runs", code == 0 and "pinned to" in err and "no harness field" in err and "ran --spec" in out, f"exit {code} out {out!r} err {err!r}")
+    if AS_ROOT:  # the checkout is under the shared temporary folder, so a user with fewer rights can change it
+        check("--run as root refuses a mismatched checkout others can change", code == 2 and "pinned to" in err and "ran --spec" not in out, f"exit {code} out {out!r} err {err!r}")
+    else:
+        check("--run warns about a mismatched checkout and runs", code == 0 and "pinned to" in err and "no harness field" in err and "ran --spec" in out, f"exit {code} out {out!r} err {err!r}")
 
     (home / "dirty.txt").write_text("x", encoding="utf-8")
     code, out, err = run(script, str(home), args=("--run", "--spec", "s.json"))
-    check("--run warns about a dirty checkout and runs", code == 0 and "uncommitted changes" in err and "ran --spec" in out, f"exit {code} out {out!r} err {err!r}")
+    if AS_ROOT:
+        check("--run as root refuses a dirty checkout others can change", code == 2 and "uncommitted changes" in err and "ran --spec" not in out, f"exit {code} out {out!r} err {err!r}")
+    else:
+        check("--run warns about a dirty checkout and runs", code == 0 and "uncommitted changes" in err and "ran --spec" in out, f"exit {code} out {out!r} err {err!r}")
     (home / "dirty.txt").unlink()
 
     key = script.parent.parent / "data" / "signing.key"

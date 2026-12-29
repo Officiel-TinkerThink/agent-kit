@@ -6,6 +6,8 @@ All notable changes to agent-kit are recorded here, newest first. The six plugin
 
 ## [Unreleased]
 
+## [0.3.6] - 2026-12-29
+
 ### Changed
 - `proof-lab`: `setup.mjs --run` (and setup) warns instead of refusing when the checkout is not at the pin or has uncommitted changes (`--check-only` still refuses, and so does a run as root on a checkout a normal user can change), and signs with `~/.proof-lab/signing.key`, made on first use, when no `--key-file` is given.
 

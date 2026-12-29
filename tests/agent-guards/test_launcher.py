@@ -11,7 +11,8 @@ import tempfile
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 ALL_PLUGINS = sorted(p for p in (ROOT / 'plugins').iterdir() if p.is_dir())
 # a plugin with agents and prompt-only skills (no scripts or hooks folder, for example code-review) has nothing to launch and needs no run.sh or lib.sh
-PLUGINS = [p for p in ALL_PLUGINS if (p / 'scripts').is_dir() or (p / 'hooks').is_dir()]
+# Node scripts (.mjs) need no launcher either
+PLUGINS = [p for p in ALL_PLUGINS if any(p.glob('scripts/*.sh')) or any(p.glob('scripts/*.ps1')) or (p / 'hooks').is_dir()]
 SH = shutil.which('sh')
 results = []
 

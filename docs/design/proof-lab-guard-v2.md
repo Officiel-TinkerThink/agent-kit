@@ -1,6 +1,6 @@
 # Design: the proof-lab guard, v2
 
-Status: decided by the product owner on 2026-10-20. This supersedes the rule text of decision 6 in `docs/design/proof-lab-plugin.md`. The rules below are the design of record; `guard-proof-key.sh` and `guard-proof-key.ps1` implement them, and `tests/proof-lab/test_guard_proof_key.py` checks them on both twins.
+Status: **retired on 2026-12-28.** The guard was removed because it blocked ordinary commands and did not cover the PowerShell tool; the replacement is the signed `harness` field of the receipt (proof-lab `RECEIPTS.md`). Kept as the record of what was decided before. Originally decided by the product owner on 2026-10-20. This supersedes the rule text of decision 6 in `docs/design/proof-lab-plugin.md`. The rules below are the design of record; `guard-proof-key.sh` and `guard-proof-key.ps1` implement them, and `tests/proof-lab/test_guard_proof_key.py` checks them on both twins.
 
 ## Why v2
 

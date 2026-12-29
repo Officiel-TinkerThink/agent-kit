@@ -3,11 +3,12 @@
 // The checkout is PROOF_LAB_HOME when set. When it is not set, the plugin keeps its own checkout under ~/.proof-lab/checkouts/<pin>
 // and fetches it from the proof-lab repository on first use (by commit hash, so git verifies what arrives).
 // Exit 0: ready. Exit 2: refused, with the reason on stderr. --check-only checks and does not install.
-// --run <args>: checks the same way, then runs src/run-spec.js with <args> and returns its exit code. Every proof run goes
-// through this, so a run never starts on a checkout that does not match the pin.
+// --run <args>: runs src/run-spec.js with <args> and returns its exit code. A checkout that is not at the pin, or has
+// uncommitted changes, is warned about, not refused (--check-only still refuses it): the receipt says what ran.
+// Without --key-file, --run signs with <data folder>/signing.key, made on first use.
 import { execFileSync, spawnSync } from "node:child_process";
-import { randomUUID } from "node:crypto";
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { randomBytes, randomUUID } from "node:crypto";
+import { copyFileSync, existsSync, linkSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, dirname, isAbsolute, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -145,13 +146,22 @@ function preflight(env, pinText) {
   return { pin, home };
 }
 
-// Every check the plugin makes before it trusts a checkout. Throws Refused with the reason.
-export function check(env, pinText) {
+// Every check the plugin makes on a checkout. Throws Refused with the reason. With warn, a checkout that is not at the pin
+// or has uncommitted changes is told to warn() instead.
+export function check(env, pinText, warn) {
   const { pin, home } = preflight(env, pinText);
   if (!existsSync(home) || proofLabName(home) !== "proof-lab") refuse(`${home} is not a proof-lab checkout (no package.json named proof-lab)${env.PROOF_LAB_HOME ? "" : ": run node setup.mjs once (without --check-only) to fetch it"}`);
   const head = git(home, ["rev-parse", "HEAD"]).trim();
-  if (head !== pin) refuse(`the checkout is at ${head}, this plugin is pinned to ${pin}: check out ${pin} in ${home}, or change the pin in a pull request`);
-  if (git(home, ["status", "--porcelain"]).trim() !== "") refuse(`${home} has uncommitted changes: commit or stash them first, so the receipts match one revision`);
+  const differences = [];
+  if (head !== pin) differences.push(`the checkout is at ${head}, this plugin is pinned to ${pin}`);
+  if (git(home, ["status", "--porcelain"]).trim() !== "") differences.push(`${home} has uncommitted changes`);
+  if (differences.length > 0) {
+    if (!warn) refuse(differences.join("; "));
+    const recorded = existsSync(join(home, "src", "harness.js"))
+      ? "the receipt records this in its harness field"
+      : "this proof-lab writes no harness field, so the receipt cannot show what ran";
+    warn(`${differences.join("; ")}: running anyway; ${recorded}`);
+  }
   return { home, pin, receipts: env.PROOF_LAB_RECEIPTS ?? join(home, "receipts") };
 }
 
@@ -241,6 +251,26 @@ function installOwn(home, whole) {
   }
 }
 
+// The key --run signs with when the caller names none. It is made whole beside its place and linked in, so runs that start
+// together all use one key and never read a half-written file.
+function defaultKeyFile(env) {
+  const data = dataFolder(env);
+  if (!isAbsolute(data)) refuse("PROOF_LAB_DATA must be an absolute path");
+  const path = join(data, "signing.key");
+  if (existsSync(path)) return path;
+  mkdirSync(data, { recursive: true });
+  const tmp = `${path}.${randomUUID()}`;
+  writeFileSync(tmp, randomBytes(32).toString("hex"), { mode: 0o600 });
+  try {
+    linkSync(tmp, path);
+  } catch (error) {
+    if (error.code !== "EEXIST") throw error;
+  } finally {
+    rmSync(tmp, { force: true });
+  }
+  return path;
+}
+
 function main(argv) {
   const runMode = argv[0] === "--run";
   const checkOnly = argv.includes("--check-only");
@@ -259,7 +289,10 @@ function main(argv) {
     const planned = preflight(process.env, pinText);
     if (!process.env.PROOF_LAB_HOME || existsSync(planned.home)) rootRisk(planned.home);
     if (!process.env.PROOF_LAB_HOME && !checkOnly && !existsSync(planned.home)) provision(process.env, planned.pin, planned.home);
-    const { home, pin, receipts } = check(process.env, pinText);
+    // Root on a checkout a normal user can change keeps the refusal: a changed file there would run as root.
+    const exposed = existsSync(planned.home) && rootRisk(planned.home);
+    const warn = text => console.error(`warning: ${text}`);
+    const { home, pin, receipts } = check(process.env, pinText, checkOnly || exposed ? undefined : warn);
     // The plugin's own checkout is rebuilt when its dependencies are gone; a checkout the user named is never touched on --run.
     const ownCheckout = !process.env.PROOF_LAB_HOME;
     rootRisk(home);
@@ -285,7 +318,13 @@ function main(argv) {
     if (runMode) {
       if (!existsSync(join(home, "node_modules"))) refuse(`${home} has no node_modules: run node setup.mjs once (without --run) to install its dependencies`);
       browserStep();
-      const child = spawnSync(process.execPath, [join(home, "src", "run-spec.js"), ...argv.slice(1)], { cwd: home, stdio: "inherit" });
+      const args = argv.slice(1);
+      if (!args.some(arg => arg === "--key-file" || arg.startsWith("--key-file="))) {
+        const key = defaultKeyFile(process.env);
+        console.error(`signing with ${key}`);
+        args.push("--key-file", key);
+      }
+      const child = spawnSync(process.execPath, [join(home, "src", "run-spec.js"), ...args], { cwd: home, stdio: "inherit" });
       return child.status ?? 2;
     }
     if (!checkOnly && !ownCheckout) installDependencies(home);

@@ -1,6 +1,6 @@
 {
   "name": "proof-lab",
-  "version": "0.3.6",
+  "version": "0.4.0",
   "description": "Prove that a feature works in the real app: a spec run and a signed receipt, with no command-blocking hooks. Sets up its own proof-lab checkout, pinned to one commit.",
   "author": {
     "name": "Unidentified"

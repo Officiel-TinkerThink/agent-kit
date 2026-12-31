@@ -9,10 +9,14 @@ Which subagents exist, what each one is for, and when the main agent should hand
 Your context is the scarce resource. A subagent returns facts with `path:line` in 20-40 lines at about one twentieth of the cost per token; reading inline leaves the raw dump in your context for the rest of the session.
 
 - **Handoff is the default; inline needs a reason.** Hand the reading off first, then keep working on the next independent step while the agent runs. Never sit waiting when there is independent work left.
-- **A unit of work is the smallest piece of work that cannot be split any further**, whether the pieces could run in parallel or one after another: one question or one deliverable with one result. One agent per unit. A brief with a numbered list of steps, "and then", or several deliverables (read + write + test + document) holds several units; split it, and never hand a whole feature to one agent. Haiku input costs about 5x more once a single prompt passes 100k tokens, so a unit must be small enough to finish far below that. Wrong: one agent, brief "1. read prompt.py 2. write a loader 3. change the precedence 4. add tests 5. update the docs 6. run the tests". Right: in one message three read agents (where the cost is computed; the pricing fields; how other code opens a DB session), you write the loader, then in one message a docs draft and one test run. When you start a subagent other than a kit agent, always pass `model: "haiku"` and use the full `<plugin>:<agent>` name.
+- **A unit of work is the smallest piece of work that cannot be split any further**, whether the pieces could run in parallel or one after another: one question or one deliverable with one result. One agent per unit. A brief with a numbered list of steps, "and then", or several deliverables (read + write + test + document) holds several units; split it, and never hand a whole feature to one agent. Haiku input costs about 5x more once a single prompt passes 100k tokens, so a unit must be small enough to finish far below that. Wrong: one agent, brief "1. read prompt.py 2. write a loader 3. change the precedence 4. add tests 5. update the docs 6. run the tests". Right: in one message three read agents (where the cost is computed; the pricing fields; how other code opens a DB session), you write the loader, then in one message a docs draft and one test run. Always use the full `<plugin>:<agent>` name.
 - **Fan out.** Independent units (per module, per file group, per question, per verification gate) go to one agent each, launched in a single message; dependent units go one after the other as each result arrives.
 - **Agents return evidence, not judgement.** Counts reconciled, quotes verbatim, `NOT FOUND` / `UNCLEAR` marked, and no verdicts on safety, compliance or design. Judgement stays with you.
 - **Treat every result as unverified.** Check totals, and run `compliance-lister` (`Task kind: citation-verifier`) on the `path:line` claims you will edit from.
+
+## Models
+
+Kit agents default to the latest Haiku (`model: haiku` in their definition); `haiku-delegation:code-writer` defaults to the latest Sonnet. Any call may pass `model: "sonnet"` or `model: "opus"` when a task needs more capability.
 
 ## One agent per topic: say which kind of task
 
@@ -28,7 +32,8 @@ A topic agent replaces several narrower agents (12 agents in all). Each kind of 
 | `compliance-lister` | `audit-coverage-lister`, `secret-candidate-lister`, `citation-verifier` | low; `effort: medium` for `audit-coverage-lister`, `high` for the other two |
 | `researcher` | `doc-researcher`, `release-diff`, `advisory-collector` | low; `effort: medium` for `doc-researcher`, `high` for `release-diff`, `max` for `advisory-collector` |
 | `proof-runner` | none: runs one proof-lab spec and returns only the verdict, the failing checks and the receipt path; never writes or edits a spec | low |
-| `general-purpose` | none: a multi-step worker that delegates to the kit agents in parallel and asynchronously; an Agent call from the main agent with no `subagent_type`, or with `general-purpose`, is routed to it, and a subagent may not call `general-purpose` at all | medium |
+| `code-writer` | none: implements one coding task (feature, known-cause fix, tests, specified refactor); edits files, runs no commands; latest Sonnet, or Opus with `model: "opus"` | medium |
+| `general-purpose` | none: a multi-step worker that delegates to the kit agents in parallel and asynchronously; name it in full, `haiku-delegation:general-purpose` | medium |
 
 The effort of each kind is the one its old agent ran at, listed in `kinds.txt` (a plugin file). The Agent tool's `effort` parameter sets it for one call.
 
@@ -123,6 +128,12 @@ One agent per focus, run in parallel, then one `finding-validator` per finding; 
 
 Which commands the runner may run is decided by **Claude Code's own permissions** (your allow, ask and deny rules and the permission mode). If it reports that a command was refused or needs permission, do not run that command yourself around it: ask the user whether to allow it, and re-run only after their answer. It runs the project's own code, so use it on trusted repositories only.
 
+### Write code
+
+| About to... | Agent | Brief must carry | It will not |
+|---|---|---|---|
+| Hand off one coding task with a clear result | `code-writer` (`haiku-delegation:`); add `model: "opus"` for intricate, concurrency, security-sensitive or data-integrity code, or after a failed Sonnet attempt | The goal, absolute paths, acceptance criteria, what is out of scope | Run commands or git; decide design, security or GxP questions. Review its diff, then run the gates with `verification-runner` |
+
 ### Git
 
 | About to... | Agent | Brief must carry | It will not |
@@ -167,7 +178,7 @@ The user should never have to say "annotate that". When you find that a subagent
 
 ## What stays on the main thread
 
-Every edit, debugging and root cause, architecture and layering, security and authorization changes, GxP and 21 CFR Part 11 conclusions, validation conclusions, and upgrade-safety calls. Agents supply the evidence; you make the call.
+Reviewing and integrating every edit (including those of `code-writer`), debugging and root cause, architecture and layering, security and authorization changes, GxP and 21 CFR Part 11 conclusions, validation conclusions, and upgrade-safety calls. Agents supply the evidence; you make the call.
 
 Documents your project says to read before a change are decision inputs. Locate the section with `code-explorer` (`Task kind: locate`), then read that section yourself with an offset and limit.
 
@@ -186,7 +197,6 @@ An agent never sees `CLAUDE.md`, this file or the conversation. Each brief is se
 
 - `/agent-guards:kit-doctor` checks that the data folder is writable, the policy files are valid, hook errors, pending blocked hosts, and that the running plugin versions are the installed ones. Run it after an update or when records seem missing.
 - `guard-task-kind` (a hook of `haiku-delegation`) blocks briefs for the topic agents that lack a valid `Task kind:` first line. The user can switch it off for a session by setting `TASK_KIND_GUARD=off`; it never blocks other agents and it fails open if it cannot read its input.
-- `guard-agent-model` (a hook of `haiku-delegation`) blocks a call of a non-kit subagent (general-purpose, Explore, Plan, no type) that lacks `model: "haiku"`, and a brief for such an agent with 4 or more numbered steps or over 4000 characters (several units of work). Kit agents are never blocked. The user can switch the two checks off with `AGENT_MODEL_GUARD=off` and `AGENT_BRIEF_GUARD=off`. For the main agent, a call with no `subagent_type` or with `general-purpose` is routed to `haiku-delegation:general-purpose`; for a subagent, a call of `general-purpose` or with no type is blocked (`AGENT_GENERAL_ROUTE=off` lifts both). It fails open if it cannot read its input.
 - `/agent-guards:kit-allow` (only the user can start it) records the user's approval of a blocked browser host in `browser-policy.json`, with a reason and file hashes in `audit/policy-changes.jsonl`.
 
 ## Close-out

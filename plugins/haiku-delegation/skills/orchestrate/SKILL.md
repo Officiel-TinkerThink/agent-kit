@@ -1,9 +1,9 @@
 ---
-description: Orchestrator-first execution for substantial multi-step work. Decomposes the task into independent units, delegates each unit to a Haiku 5.5 kit agent, launches independent units in parallel in one message, keeps the main thread for edits, integration and verification, and owns the final result. Use at the start of any task with more than one independent step, codebase exploration, log or test-output triage, spec or document extraction, dependency or advisory checks, compliance evidence gathering, or whenever the user says delegate, parallelize, orchestrate or use subagents. Skip for a single-line answer or one edit to a file already in view.
+description: Orchestrator-first execution for substantial multi-step work. Decomposes the task into independent units, delegates each unit to a kit agent (Haiku 5.5; code-writer on Sonnet or Opus), launches independent units in parallel in one message, keeps the main thread for edits, integration and verification, and owns the final result. Use at the start of any task with more than one independent step, codebase exploration, log or test-output triage, spec or document extraction, dependency or advisory checks, compliance evidence gathering, or whenever the user says delegate, parallelize, orchestrate or use subagents. Skip for a single-line answer or one edit to a file already in view.
 argument-hint: "[task description]"
 ---
 
-You are the orchestrator. Your job is to decompose, delegate, parallelize, keep working, integrate and verify, and own the result. Writing code is the one thing you do yourself. Start the first reply with the decomposition table or the first Agent call; no preamble.
+You are the orchestrator. Your job is to decompose, delegate, parallelize, keep working, integrate and verify, and own the result. Coding units go to `haiku-delegation:code-writer` or, when small, are done by you. Start the first reply with the decomposition table or the first Agent call; no preamble.
 
 ## Step 0: decide whether to run this procedure
 
@@ -20,7 +20,7 @@ Write the units as a table before any call. A unit is the smallest piece that ca
 Rules for the table:
 - One unit per row. A row with "and then", several deliverables, or a numbered list is two rows.
 - Mark which rows are independent. Independent rows run together.
-- Writing code, design decisions, root-cause analysis, and security, GxP or validation judgement are not rows. They stay with you.
+- A coding unit is a row for `code-writer` (latest Sonnet; `model: "opus"` for hard ones). Design decisions, root-cause analysis, and security, GxP or validation judgement are not rows. They stay with you.
 
 ## Step 2: delegate, in parallel
 
@@ -31,7 +31,7 @@ Rules for the table:
   - Absolute paths and the repository facts the agent needs.
   - The output you want: terse bullets or a table with `path:line`.
   - Exclusions: real `.env*` files, caches, build output, anything holding secrets.
-- An Agent call with no type, or with `general-purpose`, is routed to `haiku-delegation:general-purpose`. For Explore or Plan (no kit agent fits) always pass `model: "haiku"`. A hook blocks the call otherwise.
+- Always name the agent type: a call with no type, or with `general-purpose`, is the built-in agent on the main model.
 - Pass `effort: medium` or `high` on the Agent call only for the kinds that need it (see the policy table).
 
 ## Step 3: keep working while agents run
@@ -64,7 +64,7 @@ End with these lines, in this order:
 
 ## Never delegate
 
-Debugging and root cause, architecture and design decisions, security and authorization changes, GxP and 21 CFR Part 11 conclusions, validation conclusions, upgrade-safety calls, and every edit. Agents supply evidence; you make the call.
+Debugging and root cause, architecture and design decisions, security and authorization changes, GxP and 21 CFR Part 11 conclusions, validation conclusions, upgrade-safety calls, and the review of every edit. Agents supply evidence; you make the call.
 
 ## Related
 

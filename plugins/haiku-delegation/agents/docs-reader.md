@@ -2,7 +2,7 @@
 name: docs-reader
 description: "Use proactively for document work: pull requirements, IDs and acceptance criteria out of specs, SOPs and notes; find broken relative links in Markdown; or produce first drafts of README sections, docstrings, SOP outlines or test descriptions (returned as text, always for human review). Start the task with a line `Task kind: spec-extractor`, `doc-link-checker` or `doc-drafter` (several kinds when it mixes them). A human reviews the output before it is used in validation documentation."
 tools: Read, Grep, Glob
-model: claude-haiku-5-5
+model: haiku
 effort: low
 omitClaudeMd: true
 maxTurns: 150

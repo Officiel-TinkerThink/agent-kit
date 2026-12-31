@@ -6,6 +6,17 @@ All notable changes to agent-kit are recorded here, newest first. The six plugin
 
 ## [Unreleased]
 
+### Added
+- `haiku-delegation:code-writer`, an agent that implements one coding task given by the main agent. It runs on the latest Sonnet; pass `model: "opus"` on the Agent call for the latest Opus. It edits files and runs no commands or git. Run `/haiku-delegation:subagents-init` again to refresh a project's `SUBAGENTS.md` and rules.
+
+### Changed
+- Every subagent has a turn budget of at least 50 tool calls (`turn-budget.txt`; `triage` stays at 60), with the hard cap `maxTurns` at 3 times that, so agents stop early less often. A run can now use more tokens.
+- Kit agents no longer pin `claude-haiku-5-5`: they use `model: haiku`, the latest Haiku. `code-writer` stays on the latest Sonnet. Pass `model: "sonnet"` or `model: "opus"` on a call to use a larger model; the shipped `AGENTS.md` rules allow it, and no longer require Haiku for every subagent.
+- `proof-lab` pins proof-lab `a4dc147` (main). Its files are the same as the previous pin `0a877cd`; the next run fetches a fresh checkout.
+
+### Removed
+- **Breaking:** the `guard-agent-model` hook. Subagents now run with the type and model the call asks for: a non-kit agent is no longer blocked for lacking `model: "haiku"`, a `general-purpose` call is no longer rerouted to `haiku-delegation:general-purpose` (and a subagent is no longer barred from calling it), and long multi-step briefs are no longer blocked. Pass `model: "haiku"` yourself when you want the low cost. `AGENT_MODEL_GUARD`, `AGENT_BRIEF_GUARD` and `AGENT_GENERAL_ROUTE` no longer do anything.
+
 ## [0.3.6] - 2026-12-29
 
 ### Changed

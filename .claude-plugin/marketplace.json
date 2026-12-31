@@ -11,7 +11,7 @@
     {
       "name": "haiku-delegation",
       "source": "./plugins/haiku-delegation",
-      "description": "Read-only Haiku 5.5 subagents with effort tiers and a delegation policy.",
+      "description": "A code-writer agent (latest Sonnet) and read-only Haiku subagents with effort tiers and a delegation policy.",
       "version": "0.3.6"
     },
     {

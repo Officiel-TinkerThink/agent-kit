@@ -2,7 +2,7 @@
 name: contracts-reader
 description: "Use proactively to read database and API contracts without judging them: tables and columns from DDL, migrations or ORM models; operations of an OpenAPI or GraphQL file; the revision chain of a migrations folder (heads, branches, merges, dangling parents, gaps); or frontend calls compared with backend routes. Start the task with a line `Task kind: schema`, `api-spec`, `migrations` or `api-match` (several kinds when it mixes them). Reports what is written; never reviews design, naming or security, and never reads seed or data rows."
 tools: Read, Grep, Glob
-model: claude-haiku-5-5
+model: haiku
 effort: medium
 omitClaudeMd: true
 maxTurns: 150

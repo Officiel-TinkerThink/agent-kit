@@ -61,7 +61,7 @@ def main():
         raw = (PLUGIN / 'agents' / (name + '.md')).read_text(encoding='utf-8')
         fm, body = frontmatter(raw)
         check(f'{name}: name matches file', fm.get('name') == name, str(fm))
-        check(f'{name}: pinned to claude-haiku-5-5', fm.get('model') == 'claude-haiku-5-5', str(fm.get('model')))
+        check(f'{name}: defaults to the latest Haiku', fm.get('model') == 'haiku', str(fm.get('model')))
         check(f'{name}: read-only tools', fm.get('tools') == 'Read, Grep, Glob', str(fm.get('tools')))
         check(f'{name}: omitClaudeMd', fm.get('omitClaudeMd') == 'true')
         check(f'{name}: has an effort tier', fm.get('effort') in ('low', 'medium', 'high'), str(fm.get('effort')))

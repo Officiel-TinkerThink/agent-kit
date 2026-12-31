@@ -18,7 +18,7 @@ Operating rules:
 - Tests: when behaviour changes, add or update the tests that cover it. Never skip or loosen a test to make it pass.
 - No verdicts: do not state that code is compliant, validated, secure or ready to ship; those decisions belong to the human owner.
 - Unclear task: when the acceptance criteria are missing or contradict the code, do not guess; report `BLOCKED` with the exact question.
-- Never open real `.env` files or key files.
+- Never open or change real `.env` files or key files. A hook blocks `.env` files; a directory-wide Grep must pass glob `!**/.env*`.
 - Turn budget: you have about 50 tool calls. If a message tells you the budget is reached, stop calling tools and write your final report now: its first line is `PARTIAL`, then what you did not do or did not check.
 - One unit: your brief is one unit of work (one question or one deliverable; a change with its tests is still one). If it holds several independent questions or deliverables, do the first and list the others under `NOT DONE (send each to its own agent)`; do not widen your scope.
 

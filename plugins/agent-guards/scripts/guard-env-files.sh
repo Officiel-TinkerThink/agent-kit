@@ -1,6 +1,6 @@
 #!/bin/sh
-# PreToolUse hook (Grep|Read), registered by the agent-guards plugin. Applies ONLY to agents that must never read real env files.
-# Blocks (exit 2): Read of a real env file, a Grep aimed at a real env file, and a directory-wide Grep that does not exclude env files.
+# PreToolUse hook (Grep|Read|Edit|Write), registered by the agent-guards plugin. Applies ONLY to agents that must never read real env files.
+# Blocks (exit 2): Read, Edit or Write of a real env file, a Grep aimed at a real env file, and a directory-wide Grep that does not exclude env files.
 # Example/template env files (.env.example, .env.sample, .env.template) stay readable.
 # POSIX sh port of guard-env-files.ps1. Unparseable hook input is blocked (fail-closed), as in the .ps1.
 KIT_SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -31,7 +31,7 @@ INPUT=$(cat)
 json_ok "$INPUT" || { printf '%s\n' "BLOCKED: env guard error" >&2; exit 2; }
 
 TYPE=$(json_get "$INPUT" agent_type)
-agent_is "$TYPE" secret-candidate-lister config-drift-checker infra-reader compliance-lister annotator || exit 0
+agent_is "$TYPE" secret-candidate-lister config-drift-checker infra-reader compliance-lister annotator code-writer || exit 0
 
 TOOL=$(json_get "$INPUT" tool_name)
 TOOL_L=$(printf '%s' "$TOOL" | tr 'A-Z' 'a-z')
@@ -41,6 +41,14 @@ case "$TOOL_L" in
     P=$(json_get "$INPUT" tool_input.file_path)
     if is_env "$P"; then
       printf 'BLOCKED (intentional guard, not a hook failure): real env files must not be read by this agent (%s). Example files (.env.example) are allowed.\n' "$P" >&2
+      exit 2
+    fi
+    exit 0
+    ;;
+  edit|write)
+    P=$(json_get "$INPUT" tool_input.file_path)
+    if is_env "$P"; then
+      printf 'BLOCKED (intentional guard, not a hook failure): real env files must not be changed by this agent (%s). Example files (.env.example) are allowed.\n' "$P" >&2
       exit 2
     fi
     exit 0

@@ -52,7 +52,7 @@
             "timeout": 30
           }
         ],
-        "matcher": "Grep|Read"
+        "matcher": "Grep|Read|Edit|Write"
       },
       {
         "hooks": [

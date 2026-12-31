@@ -14,6 +14,9 @@ All notable changes to agent-kit are recorded here, newest first. The six plugin
 - Kit agents no longer pin `claude-haiku-5-5`: they use `model: haiku`, the latest Haiku. `code-writer` stays on the latest Sonnet. Pass `model: "sonnet"` or `model: "opus"` on a call to use a larger model; the shipped `AGENTS.md` rules allow it, and no longer require Haiku for every subagent.
 - `proof-lab` pins proof-lab `a4dc147` (main). Its files are the same as the previous pin `0a877cd`; the next run fetches a fresh checkout.
 
+### Security
+- `guard-env-files` also covers `code-writer`, and now blocks `Edit` and `Write` of real `.env` files as well as `Read` and `Grep`, for every agent it covers.
+
 ### Removed
 - **Breaking:** the `guard-agent-model` hook. Subagents now run with the type and model the call asks for: a non-kit agent is no longer blocked for lacking `model: "haiku"`, a `general-purpose` call is no longer rerouted to `haiku-delegation:general-purpose` (and a subagent is no longer barred from calling it), and long multi-step briefs are no longer blocked. Pass `model: "haiku"` yourself when you want the low cost. `AGENT_MODEL_GUARD`, `AGENT_BRIEF_GUARD` and `AGENT_GENERAL_ROUTE` no longer do anything.
 

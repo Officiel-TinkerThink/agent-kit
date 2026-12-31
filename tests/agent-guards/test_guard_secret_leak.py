@@ -78,6 +78,11 @@ cases = {
     'cli flag': ('run with --password=Tr0ub4dor&3 now', 'Tr0ub4dor&3'),
     'mc alias': ('/tmp/mc alias set exampleminio http://10.0.0.1:9000 AdminUserKey99 ZxCvBnM1234567890', 'ZxCvBnM1234567890'),
     'curl -u': ('curl -u admin:Hunter2Hunter2 https://x', 'Hunter2Hunter2'),
+    'quoted value shaped like a call': ('password = "my.Secret.pw("', 'my.Secret.pw('),
+    'call shape without a dot': ('password = Summer2024(', 'Summer2024('),
+    'dotted value without a call': ('password = abc.Def.ghi123', 'abc.Def.ghi123'),
+    'password ending in ( at end of line': ('password = my.Secret.pw(', 'my.Secret.pw('),
+    'password ending in ( before a separator': ('password = my.Secret.pw(;host=db', 'my.Secret.pw('),
 }
 for name, (msg, secret) in cases.items():
     rc, new, err = handback(msg, None, agent_id='ag0')
@@ -99,6 +104,9 @@ check('taint is per agent', new is not None and new2 is None)
 
 # ---- things that must NOT be redacted
 safe = {
+    'method call assigned to a token-named variable': 'tokens = text.split()',
+    'method call with a quoted argument': 'token = line.split(",")[0]',
+    'dotted method call': 'password = self.vault.read()',
     'jenkins credential reference': "NPM_TOKEN = credentials('npm-publish-token') uses credential id npm-publish-token",
     'withCredentials id and variable': "withCredentials([string(credentialsId: 'deploy-ssh-key', variable: 'KEY')])",
     'actions secret reference': 'token: ${{ secrets.DEPLOY_KEY }} and $API_KEY and ${TOKEN}',

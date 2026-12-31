@@ -6,6 +6,9 @@ All notable changes to agent-kit are recorded here, newest first. The six plugin
 
 ## [Unreleased]
 
+### Fixed
+- The secret redactor no longer blanks code such as `tokens = text.split()` in a subagent's answer: an unquoted, dotted method call with `()` or a quoted argument, assigned to a secret-sounding name, is left as written. Quoted values, and values that are not a dotted call, are redacted as before.
+
 ## [0.4.0] - 2026-12-31
 
 ### Added

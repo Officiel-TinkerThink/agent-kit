@@ -32,6 +32,9 @@ def handback(message):
 
 
 SAFE = {
+    'method call assigned to a token-named variable': 'tokens = text.split()',
+    'method call with a quoted argument': 'token = line.split(",")[0]',
+    'dotted method call': 'password = self.vault.read()',
     'record type after a secret-named constant': "const SECRET_LABELS: Record<string, string> = { a: 'b' };",
     'map and array types after token-named fields': 'TOKEN_MAP: Map<string, number>; credentialsCache: Array<string>;',
     'promise type': 'async function getToken(): Promise<void> { } const authKeyFn: Promise<string> = x;',
@@ -53,6 +56,13 @@ def main():
     check('[sh] a real password assignment is still redacted', out is not None and SECRET not in out and 'redacted' in out, str(out))
     out = handback(f'token: {SECRET}')
     check('[sh] a real token assignment is still redacted', out is not None and SECRET not in out, str(out))
+    for name, msg, value in (('a quoted value shaped like a call', 'password = "my.Secret.pw("', 'my.Secret.pw('),
+                             ('a call shape without a dot', 'password = Summer2024(', 'Summer2024('),
+                             ('a dotted value without a call', 'password = abc.Def.ghi123', 'abc.Def.ghi123'),
+                             ('a password ending in ( at end of line', 'password = my.Secret.pw(', 'my.Secret.pw('),
+                             ('a password ending in ( before a separator', 'password = my.Secret.pw(;host=db', 'my.Secret.pw(')):
+        out = handback(msg)
+        check(f'[sh] still redacted: {name}', out is not None and value not in out, str(out))
     print(f'{sum(results)}/{len(results)} passed')
     shutil.rmtree(TMP, ignore_errors=True) if TMP.name.startswith('sgsh_') and TMP.parent == pathlib.Path(tempfile.gettempdir()) else None
     sys.exit(0 if all(results) else 1)

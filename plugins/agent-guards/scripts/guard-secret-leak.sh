@@ -246,6 +246,10 @@ function find(t, tid,   fi, p, m, v, g1, b, en, name, rl) {
     match(m, ASGNAME); g1 = RLENGTH; name = substr(m, 1, g1)
     if (match(substr(m, g1 + 1), ASGSEP) == 0) continue
     v = substr(m, g1 + RLENGTH + 1)
+    # an unquoted method call (tokens = text.split()) is code. The captured part stops at "(" and holds no argument; a ")" or a
+    # quote must follow, so a password that merely ends in "(" is still redacted
+    nx = substr(t, p, 1)
+    if (index("\"'", substr(m, g1 + RLENGTH, 1)) == 0 && nx != "" && index(")\"'", nx) > 0 && v ~ /^[A-Za-z_][A-Za-z0-9_]*([.][A-Za-z_][A-Za-z0-9_]*)+[(]$/) continue
     if (tolower(name) ~ /(id|ids|name|names|file|path|dir|ref|var|variable|env|type|mode|policy|header|field|label|prefix|suffix|url|uri|endpoint|host|provider|store|manager|usage|scope|expiry|expires|ttl)s?$/) continue
     addv(tid, v, "secret_assignment")
   }

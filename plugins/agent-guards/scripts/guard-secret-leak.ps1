@@ -58,6 +58,11 @@ function Find-SecretValues([string]$Text) {
     $assign = '(?i)([\w.-]*(?:password|passwd|pwd|secret|token|api[_-]?key|apikey|access[_-]?key|private[_-]?key|credential|auth[_-]?key)[\w.-]*)["'']?\s*[:=]\s*["'']?([^\s"''`,;)}\]]{6,})'
     foreach ($m in [regex]::Matches($Text, $assign)) {
         if ($m.Groups[1].Value -match '(?i)(id|ids|name|names|file|path|dir|ref|var|variable|env|type|mode|policy|header|field|label|prefix|suffix|url|uri|endpoint|host|provider|store|manager|usage|scope|expiry|expires|ttl)s?$') { continue }
+        # an unquoted method call (tokens = text.split()) is code. The captured part stops at "(" and holds no argument; a ")" or a
+        # quote must follow, so a password that merely ends in "(" is still redacted
+        $next = [string]$Text[$m.Index + $m.Length]
+        $quoted = $Text[$m.Groups[2].Index - 1] -in @([char]'"', [char]"'")
+        if (-not $quoted -and $next -in @(')', '"', "'") -and $m.Groups[2].Value -match '^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)+\($') { continue }
         Add-Val $m.Groups[2].Value 'secret_assignment'
     }
     foreach ($m in [regex]::Matches($Text, '(?i)(?<![\w-])--?(?:password|passwd|token|secret|api-key|apikey|client-secret)(?:[= ]+)["'']?([^\s"''`]{6,})')) { Add-Val $m.Groups[1].Value 'cli_credential_flag' }

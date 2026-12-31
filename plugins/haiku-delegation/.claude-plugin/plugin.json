@@ -1,6 +1,6 @@
 {
   "name": "haiku-delegation",
-  "version": "0.3.6",
+  "version": "0.4.0",
   "description": "A code-writer agent (latest Sonnet) and read-only Haiku subagents for cheap, bounded work (reading, inventories, schema/contract/pipeline description, research, advisory collection) with per-agent effort tiers and a session policy that tells the main model when to delegate.",
   "author": {
     "name": "Unidentified"

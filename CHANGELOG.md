@@ -6,6 +6,8 @@ All notable changes to agent-kit are recorded here, newest first. The six plugin
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-31
+
 ### Added
 - `haiku-delegation:code-writer`, an agent that implements one coding task given by the main agent. It runs on the latest Sonnet; pass `model: "opus"` on the Agent call for the latest Opus. It edits files and runs no commands or git. Run `/haiku-delegation:subagents-init` again to refresh a project's `SUBAGENTS.md` and rules.
 

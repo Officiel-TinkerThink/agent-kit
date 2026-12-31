@@ -2,7 +2,7 @@
 name: compliance-lister
 description: "Use proactively to list evidence for a human compliance or quality decision: which use cases reference the audit log; hardcoded-credential candidates (location and kind only, never the value); or whether path:line claims made by another agent or document are true. Start the task with a line `Task kind: audit-coverage-lister`, `secret-candidate-lister` or `citation-verifier` (several kinds when it mixes them). Never decides whether something is sufficient or compliant; that stays a human GxP call."
 tools: Read, Grep, Glob
-model: claude-haiku-5-5
+model: haiku
 effort: low
 omitClaudeMd: true
 maxTurns: 150

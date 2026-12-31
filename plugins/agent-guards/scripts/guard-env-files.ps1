@@ -3,12 +3,12 @@ function Test-AgentIs([string]$Type, [string[]]$Names) {
     foreach ($n in $Names) { if ($Type -eq $n -or $Type.EndsWith(':' + $n)) { return $true } }
     return $false
 }
-# PreToolUse hook (Grep|Read), registered by the agent-guards plugin. Applies ONLY to agents that must never read real env files.
-# Blocks (exit 2): Read of a real env file, a Grep aimed at a real env file, and a directory-wide Grep that does not exclude env files.
+# PreToolUse hook (Grep|Read|Edit|Write), registered by the agent-guards plugin. Applies ONLY to agents that must never read real env files.
+# Blocks (exit 2): Read, Edit or Write of a real env file, a Grep aimed at a real env file, and a directory-wide Grep that does not exclude env files.
 # Example/template env files (.env.example, .env.sample, .env.template) stay readable.
 try {
     $in = [Console]::In.ReadToEnd() | ConvertFrom-Json
-    $guarded = @('secret-candidate-lister', 'config-drift-checker', 'infra-reader', 'compliance-lister', 'annotator')
+    $guarded = @('secret-candidate-lister', 'config-drift-checker', 'infra-reader', 'compliance-lister', 'annotator', 'code-writer')
     if (-not (Test-AgentIs ([string]$in.agent_type) $guarded)) { exit 0 }
 
     $ti = $in.tool_input
@@ -18,6 +18,15 @@ try {
         $p = [string]$ti.file_path
         if (& $isEnv $p) {
             [Console]::Error.WriteLine("BLOCKED (intentional guard, not a hook failure): real env files must not be read by this agent ($p). Example files (.env.example) are allowed.")
+            exit 2
+        }
+        exit 0
+    }
+
+    if ($in.tool_name -eq 'Edit' -or $in.tool_name -eq 'Write') {
+        $p = [string]$ti.file_path
+        if (& $isEnv $p) {
+            [Console]::Error.WriteLine("BLOCKED (intentional guard, not a hook failure): real env files must not be changed by this agent ($p). Example files (.env.example) are allowed.")
             exit 2
         }
         exit 0

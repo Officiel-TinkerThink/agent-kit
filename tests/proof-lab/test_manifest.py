@@ -72,7 +72,7 @@ def plain_scalar_errors(md):
 check("skill frontmatter parses as YAML (no unquoted ': ' or ' #')", plain_scalar_errors(skill) == [], str(plain_scalar_errors(skill)))
 check("agent frontmatter parses as YAML (no unquoted ': ' or ' #')", plain_scalar_errors(agent) == [], str(plain_scalar_errors(agent)))
 check("agent is named proof-runner", re.search(r"^name: proof-runner$", agent, re.M) is not None)
-check("agent runs on claude-haiku-5-5", re.search(r"^model: claude-haiku-5-5$", agent, re.M) is not None)
+check("agent defaults to the latest Haiku", re.search(r"^model: haiku$", agent, re.M) is not None)
 check("skill runs proofs through setup.mjs --run", "scripts/setup.mjs\" --run" in skill and "run-spec.js\" --spec" not in skill)
 check("agent runs proofs through setup.mjs --run", "scripts/setup.mjs\" --run" in agent and "run-spec.js" not in agent)
 

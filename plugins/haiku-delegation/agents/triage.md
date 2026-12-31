@@ -2,7 +2,7 @@
 name: triage
 description: "Use proactively to triage long material without diagnosing it: logs, stack traces and CI output (groups, counts, timestamps, earliest failure); saved test-run output (totals and failures by signature); or a folder of tickets classified into categories you supply. Start the task with a line `Task kind: log-triage`, `test-run-summarizer` or `ticket-classifier` (several kinds when it mixes them). Root cause stays with the main model; a human confirms the classification."
 tools: Read, Grep, Glob
-model: claude-haiku-5-5
+model: haiku
 effort: low
 omitClaudeMd: true
 maxTurns: 180

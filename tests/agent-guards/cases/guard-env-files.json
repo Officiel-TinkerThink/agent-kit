@@ -50,5 +50,77 @@
    }
   ],
   "files": {}
+ },
+ {
+  "id": "code-writer may not read a real env file",
+  "steps": [
+   {
+    "stdin": "{\"hook_event_name\": \"PreToolUse\", \"tool_name\": \"Read\", \"tool_input\": {\"file_path\": \"/p/.env\"}, \"agent_id\": \"a1\", \"agent_type\": \"haiku-delegation:code-writer\"}",
+    "exit": 2,
+    "stdout": "",
+    "stderr": "BLOCKED (intentional guard, not a hook failure): real env files must not be read by this agent (/p/.env). Example files (.env.example) are allowed.\n"
+   }
+  ],
+  "files": {}
+ },
+ {
+  "id": "code-writer may not edit a real env file",
+  "steps": [
+   {
+    "stdin": "{\"hook_event_name\": \"PreToolUse\", \"tool_name\": \"Edit\", \"tool_input\": {\"file_path\": \"/p/.env.local\"}, \"agent_id\": \"a1\", \"agent_type\": \"haiku-delegation:code-writer\"}",
+    "exit": 2,
+    "stdout": "",
+    "stderr": "BLOCKED (intentional guard, not a hook failure): real env files must not be changed by this agent (/p/.env.local). Example files (.env.example) are allowed.\n"
+   }
+  ],
+  "files": {}
+ },
+ {
+  "id": "code-writer may not write a real env file",
+  "steps": [
+   {
+    "stdin": "{\"hook_event_name\": \"PreToolUse\", \"tool_name\": \"Write\", \"tool_input\": {\"file_path\": \"/p/.env\"}, \"agent_id\": \"a1\", \"agent_type\": \"haiku-delegation:code-writer\"}",
+    "exit": 2,
+    "stdout": "",
+    "stderr": "BLOCKED (intentional guard, not a hook failure): real env files must not be changed by this agent (/p/.env). Example files (.env.example) are allowed.\n"
+   }
+  ],
+  "files": {}
+ },
+ {
+  "id": "code-writer may write an example env file",
+  "steps": [
+   {
+    "stdin": "{\"hook_event_name\": \"PreToolUse\", \"tool_name\": \"Write\", \"tool_input\": {\"file_path\": \"/p/.env.example\"}, \"agent_id\": \"a1\", \"agent_type\": \"haiku-delegation:code-writer\"}",
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+   }
+  ],
+  "files": {}
+ },
+ {
+  "id": "code-writer may edit a source file",
+  "steps": [
+   {
+    "stdin": "{\"hook_event_name\": \"PreToolUse\", \"tool_name\": \"Edit\", \"tool_input\": {\"file_path\": \"/p/app.py\"}, \"agent_id\": \"a1\", \"agent_type\": \"haiku-delegation:code-writer\"}",
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+   }
+  ],
+  "files": {}
+ },
+ {
+  "id": "an unguarded agent may still write an env file",
+  "steps": [
+   {
+    "stdin": "{\"hook_event_name\": \"PreToolUse\", \"tool_name\": \"Write\", \"tool_input\": {\"file_path\": \"/p/.env\"}, \"agent_id\": \"a1\", \"agent_type\": \"general-purpose\"}",
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+   }
+  ],
+  "files": {}
  }
 ]

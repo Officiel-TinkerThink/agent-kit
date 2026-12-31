@@ -36,7 +36,7 @@
     "stdin": "{\"hook_event_name\": \"PreToolUse\", \"tool_name\": \"Read\", \"tool_input\": {\"file_path\": \"x.txt\"}, \"agent_id\": \"r1\", \"agent_type\": \"verification-runner:verification-runner\"}",
     "write": {
      "turn-budget/r1": {
-      "text": "12\n"
+      "text": "47\n"
      }
     },
     "exit": 0,
@@ -59,7 +59,7 @@
     "stdin": "{\"hook_event_name\": \"PreToolUse\", \"tool_name\": \"Read\", \"tool_input\": {\"file_path\": \"x.txt\"}, \"agent_id\": \"r1\", \"agent_type\": \"verification-runner:verification-runner\"}",
     "exit": 2,
     "stdout": "",
-    "stderr": "BLOCKED (intentional guard, not a hook failure): turn budget reached (15 tool calls). Stop calling tools and write your final report now. Its first line is PARTIAL, then list what you did not do or did not check. Use another tool only if the report cannot be written without it.\n"
+    "stderr": "BLOCKED (intentional guard, not a hook failure): turn budget reached (50 tool calls). Stop calling tools and write your final report now. Its first line is PARTIAL, then list what you did not do or did not check. Use another tool only if the report cannot be written without it.\n"
    },
    {
     "env": {
@@ -81,7 +81,7 @@
    }
   ],
   "files": {
-   "turn-budget/r1": "17\n"
+   "turn-budget/r1": "52\n"
   }
  },
  {
@@ -122,7 +122,7 @@
  {
   "id": "SubagentHandback is neither counted nor blocked; the next real call is the N-th",
   "setup": {
-   "turn-budget/h1": "14\n"
+   "turn-budget/h1": "49\n"
   },
   "steps": [
    {
@@ -141,17 +141,17 @@
     "stdin": "{\"hook_event_name\": \"PreToolUse\", \"tool_name\": \"Read\", \"tool_input\": {\"file_path\": \"x.txt\"}, \"agent_id\": \"h1\", \"agent_type\": \"verification-runner:verification-runner\"}",
     "exit": 2,
     "stdout": "",
-    "stderr": "BLOCKED (intentional guard, not a hook failure): turn budget reached (15 tool calls). Stop calling tools and write your final report now. Its first line is PARTIAL, then list what you did not do or did not check. Use another tool only if the report cannot be written without it.\n"
+    "stderr": "BLOCKED (intentional guard, not a hook failure): turn budget reached (50 tool calls). Stop calling tools and write your final report now. Its first line is PARTIAL, then list what you did not do or did not check. Use another tool only if the report cannot be written without it.\n"
    }
   ],
   "files": {
-   "turn-budget/h1": "15\n"
+   "turn-budget/h1": "50\n"
   }
  },
  {
   "id": "another agent is counted on its own",
   "setup": {
-   "turn-budget/k1": "14\n"
+   "turn-budget/k1": "49\n"
   },
   "steps": [
    {
@@ -170,18 +170,18 @@
     "stdin": "{\"hook_event_name\": \"PreToolUse\", \"tool_name\": \"Read\", \"tool_input\": {\"file_path\": \"x.txt\"}, \"agent_id\": \"k1\", \"agent_type\": \"verification-runner:verification-runner\"}",
     "exit": 2,
     "stdout": "",
-    "stderr": "BLOCKED (intentional guard, not a hook failure): turn budget reached (15 tool calls). Stop calling tools and write your final report now. Its first line is PARTIAL, then list what you did not do or did not check. Use another tool only if the report cannot be written without it.\n"
+    "stderr": "BLOCKED (intentional guard, not a hook failure): turn budget reached (50 tool calls). Stop calling tools and write your final report now. Its first line is PARTIAL, then list what you did not do or did not check. Use another tool only if the report cannot be written without it.\n"
    }
   ],
   "files": {
-   "turn-budget/k1": "15\n",
+   "turn-budget/k1": "50\n",
    "turn-budget/k2": "1\n"
   }
  },
  {
   "id": "agent_type without the plugin prefix is matched",
   "setup": {
-   "turn-budget/p1": "14\n"
+   "turn-budget/p1": "49\n"
   },
   "steps": [
    {
@@ -191,11 +191,11 @@
     "stdin": "{\"hook_event_name\": \"PreToolUse\", \"tool_name\": \"Read\", \"tool_input\": {\"file_path\": \"x.txt\"}, \"agent_id\": \"p1\", \"agent_type\": \"verification-runner\"}",
     "exit": 2,
     "stdout": "",
-    "stderr": "BLOCKED (intentional guard, not a hook failure): turn budget reached (15 tool calls). Stop calling tools and write your final report now. Its first line is PARTIAL, then list what you did not do or did not check. Use another tool only if the report cannot be written without it.\n"
+    "stderr": "BLOCKED (intentional guard, not a hook failure): turn budget reached (50 tool calls). Stop calling tools and write your final report now. Its first line is PARTIAL, then list what you did not do or did not check. Use another tool only if the report cannot be written without it.\n"
    }
   ],
   "files": {
-   "turn-budget/p1": "15\n"
+   "turn-budget/p1": "50\n"
   }
  },
  {

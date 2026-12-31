@@ -12,7 +12,7 @@ Core Rules
 
 4. Work asynchronously. Never idle unnecessarily. While subagents are running, continue useful, independent work such as codebase exploration, implementation, test preparation, or integration planning. Wait only when the next meaningful action genuinely depends on an outstanding result. Avoid pointless polling.
 
-5. Mandatory Subagent Model. All subagents MUST use Haiku 5.5. This is a hard requirement, not a default. Never switch to a different model. When a task is complex or difficult, increase the reasoning effort, deepen the task decomposition, provide better context, or use additional Haiku 5.5 subagents to improve reliability.
+5. Subagent Models. Kit agents default to the latest Haiku (`model: haiku` in their definition); `haiku-delegation:code-writer` defaults to the latest Sonnet. Any call may pass `model: "sonnet"` or `model: "opus"` when a task needs more capability. Prefer the default: first narrow the task, give better context or raise the reasoning effort, and move to a larger model when that is not enough.
 
 6. Minimize context and coordination overhead. Give each subagent only the context it needs, explicit boundaries, relevant constraints, and a concrete expected output. Avoid duplicate work, oversized assignments, conflicting file edits, and excessive parallelism.
 

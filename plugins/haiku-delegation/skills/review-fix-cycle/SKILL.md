@@ -24,7 +24,7 @@ Pass the contract and the backlog path to every reviewer brief, so known limits 
 
 ## Step 1: implement
 
-Write the code yourself. Do not delegate edits. Keep the change to one topic.
+Write the code yourself, or give a coding unit to `haiku-delegation:code-writer` and review its diff before you go on. Keep the change to one topic.
 
 ## Step 2: verify before any commit
 

@@ -4,10 +4,18 @@ Claude Code plugins for cost-aware, auditable use of subagents in GxP-regulated 
 
 | Plugin | What it gives you | Standalone? |
 |---|---|---|
-| `haiku-delegation` | 7 read-only Haiku 5.5 topic agents (code, contracts, infra, docs, triage, compliance, web research) each serving several kinds of task named on the first line of the brief, with per-kind effort tiers, two browser agents for Claude in Chrome (`browser-explorer` read-only, `browser-operator` for named steps), and a session policy telling the main model when to delegate | yes |
+| `haiku-delegation` | 7 read-only Haiku 5.5 topic agents (code, contracts, infra, docs, triage, compliance, web research) each serving several kinds of task named on the first line of the brief, with per-kind effort tiers, two browser agents for Claude in Chrome (`browser-explorer` read-only, `browser-operator` for named steps), a `code-writer` agent (latest Sonnet, Opus on request), and a session policy telling the main model when to delegate | yes |
 | `agent-guards` | Deterministic hooks: secret redaction at hand-back and web-exfiltration block, `.env` protection, bulk-read redirect, monitor/poll blocking, read-only git for `changelog-summarizer` | yes (best with `haiku-delegation`) |
 | `agent-eval` | Per-run usage log with deterministic contract checks, an `annotator` agent for warm failure annotations, operator CLIs for judging and human review | yes (best with the others) |
 | `verification-runner` | A Haiku agent that runs tests / linters / builds (Claude Code's permissions decide which commands) and reports only the verdict; deletes go through safe-rm (quarantine, audit, restore) | yes |
+
+## Upgrading to 0.4.0
+
+1. Update every plugin you installed (`claude plugin marketplace update agent-kit`, then `claude plugin update <plugin>@agent-kit` for each) and restart Claude Code.
+2. In each project that used `/haiku-delegation:subagents-init`, run it again. Until then the project's rules still say every subagent must run on Haiku.
+3. **Breaking:** the `guard-agent-model` hook is gone. A `general-purpose` or `Explore` call with no `model` now runs on your main model. Name a kit agent, or pass `model: "haiku"`.
+4. To hand off a coding task, ask for `haiku-delegation:code-writer` (latest Sonnet; say "use opus" for hard tasks). It edits files but runs no commands, so have `verification-runner` run the tests afterwards.
+5. Kit agents default to the latest Haiku. Ask for Sonnet or Opus on a task that needs more.
 
 ## Installation
 
